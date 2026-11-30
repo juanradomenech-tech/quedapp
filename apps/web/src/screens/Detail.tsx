@@ -22,7 +22,7 @@ export function NewQuedApp() {
   const { run, busy } = useAction();
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const id = await run(() => api.createQuedapp({ title, closeAt, ...place }), 'QuedApp creada. Ahora añade invitados');
+    const id = await run(() => api.createQuedapp({ title, closeAt, ...place, placeName: place.placeName?.trim() || null }), 'QuedApp creada. Ahora añade invitados');
     if (id) nav(`/q/${id}/invitar`, { replace: true });
   };
   return (
@@ -32,7 +32,8 @@ export function NewQuedApp() {
         <section className="card">
           <input className="field title-in" placeholder="Nombre de la QuedApp" value={title} maxLength={60} autoFocus
             onChange={(e) => setTitle(e.target.value)} aria-label="Nombre de la QuedApp" />
-          <PlaceField value={place} onChange={setPlace} />
+          <PlaceField value={place} onChange={setPlace}
+            onText={(t) => setPlace((p) => (p.placeName === t ? p : { placeName: t.trim() || null, placeLat: null, placeLng: null, placeId: null }))} />
           {place.placeName && <MiniMap name={place.placeName} lat={place.placeLat} lng={place.placeLng} />}
           <div className="kv"><Icon n="flag" /><span style={{ flex: 1 }}>
             <span className="small muted" style={{ display: 'block' }}>Cierre de inscripción</span>

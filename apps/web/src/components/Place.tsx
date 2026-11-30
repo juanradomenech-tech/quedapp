@@ -6,7 +6,7 @@ import { Icon, useToast } from './ui';
 export interface PlaceValue { placeName: string | null; placeLat: number | null; placeLng: number | null; placeId: string | null }
 
 /** Campo de ubicación: autocompletado de Google Places si hay clave; si no, texto libre. */
-export function PlaceField({ value, onChange }: { value: PlaceValue; onChange: (v: PlaceValue) => void }) {
+export function PlaceField({ value, onChange, onText }: { value: PlaceValue; onChange: (v: PlaceValue) => void; onText?: (t: string) => void }) {
   const ref = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(value.placeName ?? '');
   const toast = useToast();
@@ -49,7 +49,7 @@ export function PlaceField({ value, onChange }: { value: PlaceValue; onChange: (
   return (
     <div className="kv"><Icon n="pin" />
       <input ref={ref} placeholder="¿Dónde quedamos?" value={text} autoComplete="off" aria-label="Ubicación"
-        onChange={(e) => setText(e.target.value)} onBlur={() => setTimeout(commitText, 200)}
+        onChange={(e) => { setText(e.target.value); onText?.(e.target.value); }} onBlur={() => setTimeout(commitText, 200)}
         onKeyDown={(e) => { if (e.key === 'Enter' && !mapsEnabled) { e.preventDefault(); commitText(); } }} />
       <button type="button" className="ib" onClick={useMine} aria-label="Usar mi ubicación"><Icon n="loc" /></button>
     </div>
