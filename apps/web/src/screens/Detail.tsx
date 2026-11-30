@@ -17,19 +17,50 @@ const placeOf = (q: QuedApp): PlaceValue => ({
   placePhone: q.placePhone ?? null, placeWebsite: q.placeWebsite ?? null, placeMapsUrl: q.placeMapsUrl ?? null,
 });
 
-/* ── Nueva QuedApp: descripción en una sola pantalla ── */
+/* ── Nueva QuedApp: descripción + cuándo, en una sola pantalla ── */
+type Slot = { date: string; time: string | null };
+const slotLabel = (s: Slot) => `${cap(fmt(s.date))}${s.time ? ' · ' + s.time : ''}`;
+
 export function NewQuedApp() {
   const nav = useNavigate();
   const t = today();
   const [title, setTitle] = useState('');
   const [closeAt, setCloseAt] = useState(addDays(t, 7));
   const [place, setPlace] = useState<PlaceValue>({ placeName: null, placeLat: null, placeLng: null, placeId: null });
+  const [mode, setMode] = useState<'vote' | 'fixed'>('vote');
+  const [slots, setSlots] = useState<Slot[]>([]);
+  const [d, setD] = useState(addDays(t, 7));
+  const [tm, setTm] = useState('21:00');
   const { run, busy } = useAction();
+  const toast = useToast();
+
+  const fixed: Slot | null = mode === 'fixed' && d ? { date: d, time: tm || null } : null;
+  // Con fecha fija, la respuesta tiene que ser antes del evento
+  const effectiveClose = fixed && fixed.date < closeAt ? fixed.date : closeAt;
+
+  const addSlot = () => {
+    if (!d || d < t) return toast('Elige una fecha a partir de hoy');
+    const s = { date: d, time: tm || null };
+    if (slots.some((x) => x.date === s.date && x.time === s.time)) return toast('Esa fecha ya está añadida');
+    setSlots((xs) => [...xs, s].sort((a, b) => (a.date + (a.time ?? '')).localeCompare(b.date + (b.time ?? ''))));
+  };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const id = await run(() => api.createQuedapp({ title, closeAt, ...place, placeName: place.placeName?.trim() || null }), 'QuedApp creada. Ahora añade invitados');
+    if (mode === 'fixed' && (!d || d < t)) { toast('Elige la fecha del plan'); return; }
+    const id = await run(async () => {
+      const qid = await api.createQuedapp({ title, closeAt: effectiveClose, ...place, placeName: place.placeName?.trim() || null });
+      if (fixed) {
+        await api.propose(qid, fixed.date, fixed.time);
+        await api.fixDate(qid, fixed.date, fixed.time);
+      } else {
+        for (const s of slots) await api.propose(qid, s.date, s.time);
+      }
+      return qid;
+    }, 'QuedApp creada. Ahora añade invitados');
     if (id) nav(`/q/${id}/invitar`, { replace: true });
   };
+
   return (
     <>
       <TopBar title="Nueva QuedApp" />
@@ -41,13 +72,45 @@ export function NewQuedApp() {
             onText={(t) => setPlace((p) => (p.placeName === t ? p : { placeName: t.trim() || null, placeLat: null, placeLng: null, placeId: null, placePhone: null, placeWebsite: null, placeMapsUrl: null }))} />
           {place.placeName && <MiniMap name={place.placeName} lat={place.placeLat} lng={place.placeLng} />}
           <Booking value={place} canEdit onPhone={(ph) => setPlace((p) => ({ ...p, placePhone: ph }))} />
-          <div className="kv"><Icon n="flag" /><span style={{ flex: 1 }}>
-            <span className="small muted" style={{ display: 'block' }}>Cierre de inscripción</span>
-            <input type="date" value={closeAt} min={t} onChange={(e) => e.target.value && setCloseAt(e.target.value)} aria-label="Fecha de cierre" />
+        </section>
+
+        <section className="card">
+          <h3 className="sec"><Icon n="cal" />¿Cuándo?</h3>
+          <div className="seg" role="radiogroup" aria-label="Cómo se decide la fecha">
+            <button type="button" role="radio" aria-checked={mode === 'vote'} className={mode === 'vote' ? 'on' : ''} onClick={() => setMode('vote')}>Que voten</button>
+            <button type="button" role="radio" aria-checked={mode === 'fixed'} className={mode === 'fixed' ? 'on' : ''} onClick={() => setMode('fixed')}>Fecha fija</button>
+          </div>
+          <p className="small muted" style={{ margin: '10px 0' }}>
+            {mode === 'vote'
+              ? 'Propón una o varias opciones. Los invitados votan y pueden añadir otras; gana la que más Matches tenga.'
+              : 'El plan queda cerrado en este día y hora. Los invitados solo confirman si van.'}
+          </p>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <input className="field" type="date" value={d} min={t} onChange={(e) => setD(e.target.value)} aria-label="Fecha" style={{ flex: '1 1 150px' }} />
+            <select className="field" value={tm} onChange={(e) => setTm(e.target.value)} aria-label="Hora" style={{ flex: '1 1 110px' }}>
+              <option value="">Sin hora</option>
+              {[...new Set([...TIMES, tm].filter(Boolean))].sort().map((x) => <option key={x} value={x}>{x}</option>)}
+            </select>
+            {mode === 'vote' && <button type="button" className="btn sm ghost" onClick={addSlot} style={{ minHeight: 48 }}><Icon n="plus" />Añadir</button>}
+          </div>
+          {mode === 'vote' && (slots.length > 0 ? (
+            <div className="chips-list">
+              {slots.map((s) => (
+                <span key={s.date + s.time} className="pill br" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 6px 6px 12px' }}>
+                  {slotLabel(s)}
+                  <button type="button" aria-label={`Quitar ${slotLabel(s)}`} onClick={() => setSlots((xs) => xs.filter((x) => x !== s))} style={{ display: 'grid', placeItems: 'center', width: 24, height: 24 }}><Icon n="x" size={16} /></button>
+                </span>
+              ))}
+            </div>
+          ) : <p className="small muted" style={{ margin: '8px 0 0' }}>Opcional: si no añades ninguna, los invitados propondrán en el calendario.</p>)}
+          <div className="kv" style={{ marginTop: 12 }}><Icon n="flag" /><span style={{ flex: 1 }}>
+            <span className="small muted" style={{ display: 'block' }}>{mode === 'vote' ? 'Votar y responder hasta' : 'Responder hasta'}</span>
+            <input type="date" value={effectiveClose} min={t} max={fixed?.date} onChange={(e) => e.target.value && setCloseAt(e.target.value)} aria-label="Fecha límite para responder" />
           </span></div>
         </section>
+
         <button className="btn" disabled={!title.trim() || busy}>{busy ? 'Creando…' : 'Crear QuedApp'}</button>
-        <p className="small muted" style={{ textAlign: 'center' }}>Después añadirás invitados y propondréis fechas.</p>
+        <p className="small muted" style={{ textAlign: 'center' }}>Después añadirás a los invitados.</p>
       </form>
     </>
   );
@@ -122,7 +185,7 @@ export function Detail() {
             {canInvite(q, uid, t) && <button className="btn sm ghost" onClick={() => nav(`/q/${q.id}/invitar`)}><Icon n="plus" />Añadir</button>}
           </div>
           {!canEdit(q, uid, t) && (
-            <div className="kv"><Icon n="flag" /><span style={{ flex: 1 }}><span className="small muted" style={{ display: 'block' }}>Cierre de inscripción</span>
+            <div className="kv"><Icon n="flag" /><span style={{ flex: 1 }}><span className="small muted" style={{ display: 'block' }}>Responder hasta</span>
               <strong>{fmtLong(q.closeAt)}</strong></span>{cl && <span className="pill no">Cerrada</span>}</div>
           )}
           {!mine && st && !past && (
@@ -212,7 +275,7 @@ function EditableHeader({ q, onSaved }: { q: QuedApp; onSaved: () => void }) {
       {q.placeName && <MiniMap name={q.placeName} lat={q.placeLat} lng={q.placeLng} />}
       <Booking value={placeOf(q)} canEdit onPhone={(ph) => save({ placePhone: ph }, ph ? 'Teléfono guardado' : undefined)} />
       <div className="kv"><Icon n="flag" /><span style={{ flex: 1 }}>
-        <span className="small muted" style={{ display: 'block' }}>Cierre de inscripción</span>
+        <span className="small muted" style={{ display: 'block' }}>Responder hasta</span>
         <input type="date" value={q.closeAt} min={t} aria-label="Fecha de cierre"
           onChange={(e) => e.target.value && e.target.value !== q.closeAt && save({ closeAt: e.target.value }, `Cierre: ${fmtLong(e.target.value)}`)} />
       </span>{cl && <span className="pill no">Cerrada</span>}</div>

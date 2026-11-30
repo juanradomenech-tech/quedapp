@@ -74,7 +74,7 @@ function Card({ q, uid, t }: { q: QuedApp; uid: string; t: string }) {
         <span className="meta" style={{ display: 'block' }}><strong style={{ color: 'var(--ink)' }}>
           {f ? `${fmtLong(f.date)}${f.time ? ' · ' + f.time : ''}` : `Fecha por decidir · ${ms.length} propuesta${ms.length === 1 ? '' : 's'}`}
         </strong></span>
-        <span className="meta" style={{ display: 'block' }}>{isClosed(q, t) ? 'Inscripción cerrada el ' : 'Inscripción hasta el '}{fmt(q.closeAt)}</span>
+        <span className="meta" style={{ display: 'block' }}>{isClosed(q, t) ? 'Respuestas cerradas el ' : 'Responder hasta el '}{fmt(q.closeAt)}</span>
         <span className="cnts">
           <span className="pill">{c.total} invitados</span><span className="pill ok">{c.accepted} aceptan</span><span className="pill no">{c.declined} rechazan</span>
           {q.invitations[uid] === 'pending' && !isClosed(q, t) && <span className="pill br">Responde</span>}
