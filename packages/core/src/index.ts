@@ -38,6 +38,10 @@ export interface QuedApp {
   placeLat?: number | null;
   placeLng?: number | null;
   placeId?: string | null;
+  /** Datos para reservar (de Google Places o puestos a mano) */
+  placePhone?: string | null;
+  placeWebsite?: string | null;
+  placeMapsUrl?: string | null;
   creatorId: string;
   closeAt: ISODate;
   /** Fecha adjudicada: la fija el creador o el cierre automático */

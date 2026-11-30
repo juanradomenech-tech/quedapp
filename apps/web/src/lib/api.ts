@@ -6,6 +6,7 @@ import { supabase } from './supabase';
 
 type Row = {
   id: string; title: string; place_name: string | null; place_lat: number | null; place_lng: number | null; place_id: string | null;
+  place_phone?: string | null; place_website?: string | null; place_maps_url?: string | null;
   creator_id: string; close_at: string; final_date: string | null; final_time: string | null; final_source: 'votes' | 'manual' | null;
   status: QuedApp['status'];
   invitations?: { user_id: string; status: InvitationStatus }[];
@@ -18,6 +19,7 @@ const SELECT = '*, invitations(user_id,status), date_proposals(id,user_id,date,t
 function toQ(r: Row): QuedApp {
   return {
     id: r.id, title: r.title, placeName: r.place_name, placeLat: r.place_lat, placeLng: r.place_lng, placeId: r.place_id,
+    placePhone: r.place_phone ?? null, placeWebsite: r.place_website ?? null, placeMapsUrl: r.place_maps_url ?? null,
     creatorId: r.creator_id, closeAt: r.close_at, finalDate: r.final_date, finalTime: normTime(r.final_time),
     finalSource: r.final_source, status: r.status,
     invitations: Object.fromEntries((r.invitations ?? []).map((i) => [i.user_id, i.status])),
@@ -57,6 +59,7 @@ export async function getQuedapp(id: string): Promise<QuedApp | null> {
 export interface QuedAppInput {
   title: string; closeAt: string;
   placeName?: string | null; placeLat?: number | null; placeLng?: number | null; placeId?: string | null;
+  placePhone?: string | null; placeWebsite?: string | null; placeMapsUrl?: string | null;
 }
 const toRow = (i: Partial<QuedAppInput>) => {
   const r: Record<string, unknown> = {};
@@ -66,6 +69,9 @@ const toRow = (i: Partial<QuedAppInput>) => {
   if (i.placeLat !== undefined) r.place_lat = i.placeLat;
   if (i.placeLng !== undefined) r.place_lng = i.placeLng;
   if (i.placeId !== undefined) r.place_id = i.placeId;
+  if (i.placePhone !== undefined) r.place_phone = i.placePhone?.trim() || null;
+  if (i.placeWebsite !== undefined) r.place_website = i.placeWebsite;
+  if (i.placeMapsUrl !== undefined) r.place_maps_url = i.placeMapsUrl;
   return r;
 };
 

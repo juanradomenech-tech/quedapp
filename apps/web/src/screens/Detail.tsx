@@ -5,12 +5,17 @@ import {
 import { useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Calendar } from '../components/Calendar';
-import { MiniMap, PlaceField, type PlaceValue } from '../components/Place';
+import { Booking, MiniMap, PlaceField, type PlaceValue } from '../components/Place';
 import { Avatar, Icon, Sheet, Spinner, TopBar, useAction, useToast } from '../components/ui';
 import * as api from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { cap, fmt, fmtLong, TIMES } from '../lib/format';
 import { useQuedapp } from '../lib/useQuedapp';
+
+const placeOf = (q: QuedApp): PlaceValue => ({
+  placeName: q.placeName, placeLat: q.placeLat ?? null, placeLng: q.placeLng ?? null, placeId: q.placeId ?? null,
+  placePhone: q.placePhone ?? null, placeWebsite: q.placeWebsite ?? null, placeMapsUrl: q.placeMapsUrl ?? null,
+});
 
 /* ── Nueva QuedApp: descripción en una sola pantalla ── */
 export function NewQuedApp() {
@@ -33,8 +38,9 @@ export function NewQuedApp() {
           <input className="field title-in" placeholder="Nombre de la QuedApp" value={title} maxLength={60} autoFocus
             onChange={(e) => setTitle(e.target.value)} aria-label="Nombre de la QuedApp" />
           <PlaceField value={place} onChange={setPlace}
-            onText={(t) => setPlace((p) => (p.placeName === t ? p : { placeName: t.trim() || null, placeLat: null, placeLng: null, placeId: null }))} />
+            onText={(t) => setPlace((p) => (p.placeName === t ? p : { placeName: t.trim() || null, placeLat: null, placeLng: null, placeId: null, placePhone: null, placeWebsite: null, placeMapsUrl: null }))} />
           {place.placeName && <MiniMap name={place.placeName} lat={place.placeLat} lng={place.placeLng} />}
+          <Booking value={place} canEdit onPhone={(ph) => setPlace((p) => ({ ...p, placePhone: ph }))} />
           <div className="kv"><Icon n="flag" /><span style={{ flex: 1 }}>
             <span className="small muted" style={{ display: 'block' }}>Cierre de inscripción</span>
             <input type="date" value={closeAt} min={t} onChange={(e) => e.target.value && setCloseAt(e.target.value)} aria-label="Fecha de cierre" />
@@ -106,6 +112,7 @@ export function Detail() {
               <p className="small muted" style={{ margin: '0 0 6px' }}>Organiza {name(q.creatorId)}</p>
               <div className="kv"><Icon n="pin" /><span>{q.placeName || 'Sin lugar'}</span></div>
               {q.placeName && <MiniMap name={q.placeName} lat={q.placeLat} lng={q.placeLng} />}
+              <Booking value={placeOf(q)} canEdit={false} />
             </>
           )}
           <div className="kv"><Icon n="users" />
@@ -201,8 +208,9 @@ function EditableHeader({ q, onSaved }: { q: QuedApp; onSaved: () => void }) {
     <>
       <input className="field title-in" value={title} maxLength={60} aria-label="Nombre de la QuedApp" onChange={(e) => setTitle(e.target.value)}
         onBlur={() => title.trim() && title.trim() !== q.title && save({ title })} />
-      <PlaceField value={{ placeName: q.placeName, placeLat: q.placeLat ?? null, placeLng: q.placeLng ?? null, placeId: q.placeId ?? null }} onChange={(v) => save(v)} />
+      <PlaceField value={placeOf(q)} onChange={(v) => save(v)} />
       {q.placeName && <MiniMap name={q.placeName} lat={q.placeLat} lng={q.placeLng} />}
+      <Booking value={placeOf(q)} canEdit onPhone={(ph) => save({ placePhone: ph }, ph ? 'Teléfono guardado' : undefined)} />
       <div className="kv"><Icon n="flag" /><span style={{ flex: 1 }}>
         <span className="small muted" style={{ display: 'block' }}>Cierre de inscripción</span>
         <input type="date" value={q.closeAt} min={t} aria-label="Fecha de cierre"
