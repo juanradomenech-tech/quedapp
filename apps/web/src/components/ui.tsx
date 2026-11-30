@@ -19,8 +19,25 @@ export const Icon = ({ n, size }: { n: keyof typeof P | string; size?: number })
   <svg className="i" viewBox="0 0 24 24" aria-hidden="true" style={size ? { width: size, height: size } : undefined}>{P[n]}</svg>
 );
 
-export const Logo = ({ size }: { size?: number }) => (
-  <span className="logo" style={size ? { fontSize: size } : undefined}><span>Qued<b>App</b></span><Icon n="cal" /></span>
+/** Marca: círculo negro (como PFP y PMP) con un calendario y el día del Match en naranja */
+export const Mark = () => (
+  <svg className="mark" viewBox="0 0 64 64" aria-hidden="true">
+    <defs><radialGradient id="qm" cx="34%" cy="28%" r="78%"><stop offset="0" stopColor="#5a5a5a" /><stop offset=".45" stopColor="#161616" /><stop offset="1" stopColor="#000" /></radialGradient></defs>
+    <circle cx="32" cy="32" r="31" fill="url(#qm)" />
+    <rect x="17" y="19" width="30" height="27" rx="4" fill="#f4f4f4" />
+    <rect x="17" y="19" width="30" height="7" rx="3" fill="#FF671F" />
+    <rect x="23" y="15" width="3" height="8" rx="1.5" fill="#f4f4f4" /><rect x="38" y="15" width="3" height="8" rx="1.5" fill="#f4f4f4" />
+    <rect x="22" y="30" width="5" height="5" rx="1" fill="#000" /><rect x="29.5" y="30" width="5" height="5" rx="1" fill="#000" />
+    <rect x="37" y="30" width="5" height="5" rx="1" fill="#FF671F" /><rect x="22" y="37" width="5" height="5" rx="1" fill="#000" />
+    <ellipse cx="18" cy="13" rx="6.5" ry="3.4" fill="#fff" opacity=".3" transform="rotate(-30 18 13)" />
+  </svg>
+);
+
+export const Logo = ({ size, tagline }: { size?: number; tagline?: boolean }) => (
+  <span style={{ display: 'inline-flex', flexDirection: 'column' }}>
+    <span className="logo" style={size ? { fontSize: size } : undefined}><Mark /><span>Qued<span className="light">App</span></span></span>
+    {tagline && <span className="tagline">Quedar con amig@s, sin líos</span>}
+  </span>
 );
 
 export function Avatar({ id, name, small }: { id: string; name: string; small?: boolean }) {

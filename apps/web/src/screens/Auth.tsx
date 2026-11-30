@@ -13,7 +13,7 @@ export function Welcome() {
   const nav = useNavigate();
   return (
     <div className="hero">
-      <Logo />
+      <Logo tagline />
       <div dangerouslySetInnerHTML={{ __html: HERO_SVG }} />
       <h2>La nueva, sencilla e intuitiva forma de quedar con amig@s</h2>
       <p>Propón fechas, haz match y chatea con tu grupo. La fecha con más coincidencias gana.</p>

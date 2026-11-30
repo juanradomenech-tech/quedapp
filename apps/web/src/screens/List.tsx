@@ -1,7 +1,7 @@
 import { canReadChat, counts, finalMatch, groupForList, isClosed, isLate, isPast, matches, today, type QuedApp } from '@quedapp/core';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Avatar, Icon, Sheet, Spinner, useToast } from '../components/ui';
+import { Avatar, Icon, Logo, Sheet, Spinner, useToast } from '../components/ui';
 import { listQuedapps, subscribeMine } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { colorFor, fmt, fmtLong } from '../lib/format';
@@ -31,7 +31,7 @@ export function List() {
   return (
     <>
       <div className="top">
-        <span style={{ paddingLeft: 4 }}><span className="logo" style={{ fontSize: 22 }}><span>Qued<b>App</b></span></span></span>
+        <span style={{ paddingLeft: 4 }}><Logo size={22} /></span>
         <span className="sp" />
         {me && <button onClick={() => setMenu(true)} aria-label="Tu perfil"><Avatar id={me.id} name={me.name} /></button>}
       </div>

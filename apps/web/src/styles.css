@@ -158,3 +158,102 @@ a.link{text-decoration:none}
 .seg button{min-height:44px;border-radius:9px;font-weight:700;font-size:15px;color:var(--mute)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .chips-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+
+/* ═══════════ Tema familia juanradomenech (PFP · PMP) ═══════════ */
+@font-face{font-family:"Barlow Condensed";font-weight:300;font-display:swap;src:url(/fonts/barlow-condensed-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(/fonts/figtree-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(/fonts/figtree-latin-700-normal.woff2) format("woff2")}
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;
+--naranja:#FF671F;--naranja-h:#F54F00;--naranja-50:#FFF4EE;--naranja-100:#FFE6D9;
+--bg:#FAFAFA;--card:#fff;--ink:#000;--mute:#6B6B6B;--line:#E6E6E6;--outer:#fff;
+--brand:#FF671F;--brand-ink:#F54F00;--soft:#FFF4EE;
+--ok:#1F9D63;--oks:#E8F6EF;--no:#D6455D;--nos:#FDEEF1;--me:#000;--them:#F4F4F4;
+--disp:"Barlow Condensed",Helvetica,Arial,sans-serif;--txt:Figtree,Helvetica,Arial,sans-serif}
+body{font-family:var(--txt);background:var(--outer)}
+#app{max-width:480px;box-shadow:none;border-inline:1px solid var(--line)}
+@media (min-width:600px){body{padding:0}#app{border-radius:0;min-height:100dvh}}
+:focus-visible{outline-color:var(--naranja)}
+/* tipografía de titulares: condensada, mayúsculas, espaciada */
+.top h1,.hero h2,.auth h2,h3.sec,.group,.lbl,.pill,.tag,.cal-h strong,.cal .wd,.match .n small,.btn,.chatb,.seg button,.legend,.sys,#sheet h3,.booking>span:first-child,.kv .small.muted:first-child{font-family:var(--disp);text-transform:uppercase;letter-spacing:.08em}
+.top h1{font-weight:800;font-size:18px}
+.hero h2,.auth h2{font-weight:800;letter-spacing:.02em;line-height:1;font-size:40px}
+.auth h2{font-size:34px}
+h3.sec{font-weight:800;font-size:18px}
+#sheet h3{font-weight:800;font-size:22px;letter-spacing:.04em}
+.group{font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:10px;margin:22px 2px 10px}
+.group::before{content:"";width:22px;height:2px;background:var(--naranja)}
+/* logo y cabecera */
+.logo{font-family:var(--disp);font-weight:800;font-size:24px;letter-spacing:.02em;text-transform:uppercase;gap:9px;align-items:center}
+.logo .mark{width:30px;height:30px;flex:none}
+.logo .light{font-weight:300}
+.tagline{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+.tagline::before{content:"";width:26px;height:2px;background:var(--naranja)}
+.top{background:rgba(255,255,255,.94);border-bottom:1px solid var(--line)}
+.ib{color:var(--ink);border-radius:8px}.ib:hover{background:var(--g100,#F4F4F4)}
+/* tarjetas y campos */
+.card{border:1px solid var(--line);border-radius:10px}
+.qc{border:1px solid var(--line);border-radius:10px}
+.qc:hover{box-shadow:none;border-color:var(--naranja)}
+.qc h3{font-family:var(--txt);font-weight:700}
+.qi{border-radius:50%;background:#000 !important}
+.field{border-radius:8px;background:#fff}
+.field:focus{border-color:var(--naranja);box-shadow:0 0 0 3px var(--naranja-50)}
+.title-in{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:26px}
+/* botones: negro principal, acento naranja */
+.btn{background:#000;color:#fff;border-radius:8px;font-weight:700;font-size:15px;min-height:50px}
+.btn:hover:not(:disabled){background:#222}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover:not(:disabled){border-color:var(--naranja);color:var(--naranja-h)}
+.btn.sm{border-radius:8px;font-size:13px}
+.fab{box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}
+.fab svg{color:var(--naranja)}
+.link{color:var(--naranja-h)}
+a.link{color:var(--naranja-h)}
+.chatb{background:var(--naranja-50);color:var(--naranja-h);border-radius:6px;font-weight:700}
+/* pastillas */
+.pill{border-radius:4px;font-size:12px;font-weight:700;background:#F4F4F4;padding:3px 8px}
+.pill.br{background:var(--naranja-50);color:var(--naranja-h)}
+/* match */
+.match,.match.fixed{background:#000;border-radius:10px}
+.match .n{color:var(--naranja);font-family:var(--disp);font-weight:800;font-size:64px}
+.match .d{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:24px}
+.match .tag{background:var(--naranja);color:#fff;border-radius:4px}
+.match.fixed .tag{background:var(--ok)}
+/* calendario */
+.day{border-radius:8px}
+.day:hover:not(:disabled){background:var(--naranja-50)}
+.day.today{box-shadow:inset 0 0 0 2px var(--naranja)}
+.day.h1{background:var(--naranja-50)}
+.day.h2{background:var(--naranja-100)}
+.day.h3{background:#FFC7A8}
+.day.mine{background:#000;color:#fff}
+.day.fin{background:var(--ok);color:#fff}
+.legend b{border-radius:3px}
+/* propuestas */
+.prop{border-radius:8px}
+.prop:hover,.prop.sel{background:var(--naranja-50)}
+.prop .c{background:var(--naranja-50);color:var(--naranja-h);border-radius:8px;font-family:var(--disp);font-weight:800;font-size:22px}
+.prop.win .c{background:var(--naranja);color:#fff}
+/* segmentado, reservar, respuestas */
+.seg{border-radius:8px;background:#F4F4F4}
+.seg button{border-radius:6px;font-size:14px}
+.seg button.on{box-shadow:inset 0 -2px 0 var(--naranja),0 1px 2px rgba(0,0,0,.1)}
+.booking{border-radius:8px;background:#FAFAFA;border:1px solid var(--line)}
+.resp button{border-radius:8px;font-family:var(--disp);text-transform:uppercase;letter-spacing:.08em;font-size:15px}
+/* chat */
+.bub{border-radius:12px}
+.bub.me{background:#000}
+.bub.me time{opacity:.6}
+.send{background:var(--naranja)}
+.composer input{border-radius:8px}
+.composer input:focus{outline:none;border-color:var(--naranja)}
+/* invitar */
+.ct.on .ck{background:var(--naranja);border-color:var(--naranja)}
+.note{background:var(--naranja-50);color:var(--naranja-h);border-radius:8px}
+.err{border-radius:8px}
+#toast{background:#000;border-radius:8px;font-family:var(--txt)}
+#toast::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--naranja);margin-right:8px;vertical-align:1px}
+.spinner{border-color:var(--naranja-50);border-top-color:var(--naranja)}
+.sugg button:hover{background:var(--naranja-50)}
