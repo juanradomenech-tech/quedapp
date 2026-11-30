@@ -15,7 +15,7 @@ export function Welcome() {
     <div className="hero">
       <Logo tagline />
       <div dangerouslySetInnerHTML={{ __html: HERO_SVG }} />
-      <h2>La nueva, sencilla e intuitiva forma de quedar con amig@s</h2>
+      <h2>Quedar con tus amig@s, <em>sin mil mensajes</em> 🙌</h2>
       <p>Propón fechas, haz match y chatea con tu grupo. La fecha con más coincidencias gana.</p>
       <div className="sp" />
       <button className="btn" onClick={() => nav('/entrar')}>Registrarse</button>
@@ -99,7 +99,7 @@ export function Name() {
   };
   return (
     <form className="auth" onSubmit={submit} style={{ paddingTop: 40 }}>
-      <Logo /><h2>¿Cómo te llamas?</h2>
+      <Logo /><h2>¿Cómo te llamas? 👋</h2>
       <p className="muted">Así te verán tus amig@s en las QuedApp's.</p>
       <input className="field" autoComplete="given-name" placeholder="Tu nombre" maxLength={40} autoFocus
         value={name} onChange={(e) => setName(e.target.value)} style={{ margin: '16px 0' }} />

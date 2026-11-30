@@ -47,8 +47,8 @@ export function Calendar({ q, uid, month, onMonth, onDay, final, today, note }: 
         })}
       </div>
       <div className="legend">
-        <span><b style={{ background: '#000' }} />Tus fechas</span>
-        <span><b style={{ background: 'var(--naranja-100, #FFE6D9)' }} />Propuestas de otros</span>
+        <span><b style={{ background: 'var(--naranja)' }} />Tus fechas</span>
+        <span><b style={{ background: 'var(--sol)' }} />Propuestas de otros</span>
         <span><b style={{ background: 'var(--ok)' }} />Match definitivo</span>
       </div>
       <p className="small muted" style={{ margin: '8px 0 0' }}>{note}</p>

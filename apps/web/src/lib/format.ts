@@ -8,7 +8,7 @@ export const monthTitle = (y: number, m: number) => cap(new Date(y, m - 1, 1).to
 export const hhmm = (iso: string) => new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 export const dayLabel = (iso: string) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 
-export const COLORS = ['#000000', '#FF671F', '#1F9D63', '#D6455D', '#4D4D4D', '#F54F00', '#2F6FDE', '#8A5A00', '#6B6B6B', '#0E8A8A'];
+export const COLORS = ['#FF671F', '#8B7CF6', '#20B57A', '#FF5C8A', '#3BA7F5', '#F5A700', '#E8540C', '#0EA5A5', '#C05BD9', '#2B2118'];
 export const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 export const colorFor = (id: string) => COLORS[hash(id) % COLORS.length];
 export const initials = (n: string) => n.split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || '?';

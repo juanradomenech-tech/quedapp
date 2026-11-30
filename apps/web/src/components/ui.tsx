@@ -19,17 +19,15 @@ export const Icon = ({ n, size }: { n: keyof typeof P | string; size?: number })
   <svg className="i" viewBox="0 0 24 24" aria-hidden="true" style={size ? { width: size, height: size } : undefined}>{P[n]}</svg>
 );
 
-/** Marca: círculo negro (como PFP y PMP) con un calendario y el día del Match en naranja */
+/** Marca: calendario naranja sonriente, de pegatina */
 export const Mark = () => (
   <svg className="mark" viewBox="0 0 64 64" aria-hidden="true">
-    <defs><radialGradient id="qm" cx="34%" cy="28%" r="78%"><stop offset="0" stopColor="#5a5a5a" /><stop offset=".45" stopColor="#161616" /><stop offset="1" stopColor="#000" /></radialGradient></defs>
-    <circle cx="32" cy="32" r="31" fill="url(#qm)" />
-    <rect x="17" y="19" width="30" height="27" rx="4" fill="#f4f4f4" />
-    <rect x="17" y="19" width="30" height="7" rx="3" fill="#FF671F" />
-    <rect x="23" y="15" width="3" height="8" rx="1.5" fill="#f4f4f4" /><rect x="38" y="15" width="3" height="8" rx="1.5" fill="#f4f4f4" />
-    <rect x="22" y="30" width="5" height="5" rx="1" fill="#000" /><rect x="29.5" y="30" width="5" height="5" rx="1" fill="#000" />
-    <rect x="37" y="30" width="5" height="5" rx="1" fill="#FF671F" /><rect x="22" y="37" width="5" height="5" rx="1" fill="#000" />
-    <ellipse cx="18" cy="13" rx="6.5" ry="3.4" fill="#fff" opacity=".3" transform="rotate(-30 18 13)" />
+    <rect x="4" y="8" width="56" height="52" rx="16" fill="#FF671F" />
+    <rect x="4" y="8" width="56" height="16" rx="8" fill="#E8540C" />
+    <rect x="17" y="3" width="6" height="13" rx="3" fill="#2B2118" /><rect x="41" y="3" width="6" height="13" rx="3" fill="#2B2118" />
+    <circle cx="23" cy="36" r="4" fill="#fff" /><circle cx="41" cy="36" r="4" fill="#fff" />
+    <path d="M21 45c6 6 16 6 22 0" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+    <circle cx="52" cy="46" r="3.5" fill="#FFC93C" />
   </svg>
 );
 
