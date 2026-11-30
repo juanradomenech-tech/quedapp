@@ -31,7 +31,8 @@ jobs:
           # Clave publicable de Supabase: es pública por diseño (la seguridad la da RLS)
           VITE_SUPABASE_URL: https://ujrlselndougpxgoatyp.supabase.co
           VITE_SUPABASE_ANON_KEY: sb_publishable_DrUA9rMZw1H6-OmOcwe1xw_R1wkshtt
-          VITE_GOOGLE_MAPS_API_KEY: ${{ vars.GOOGLE_MAPS_API_KEY }}
+          # Clave de navegador de Google Maps: pública por diseño, restringida a esta web y a 3 APIs
+          VITE_GOOGLE_MAPS_API_KEY: AIzaSyDUYtgpjw4Ayy8_65D5571OWIvxLfySU38
           VITE_DEFAULT_COUNTRY_CODE: '34'
       - uses: actions/upload-pages-artifact@v3
         with:
