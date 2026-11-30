@@ -1,0 +1,11 @@
+{
+  "name": "quedapp",
+  "private": true,
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w @quedapp/web",
+    "build": "npm run build -w @quedapp/web",
+    "test": "npm run test -w @quedapp/core",
+    "typecheck": "npm run typecheck -w @quedapp/core && npm run typecheck -w @quedapp/web"
+  }
+}

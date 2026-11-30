@@ -1,0 +1,82 @@
+import { StrictMode, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import { registerSW } from 'virtual:pwa-register';
+import { Logo, Spinner, ToastProvider } from './components/ui';
+import { AuthProvider, useAuth } from './lib/auth';
+import { configured } from './lib/supabase';
+import { Login, Name, Welcome } from './screens/Auth';
+import { Chat } from './screens/Chat';
+import { Detail, NewQuedApp } from './screens/Detail';
+import { Guests } from './screens/Guests';
+import { Join, PENDING_INVITE } from './screens/Join';
+import { List } from './screens/List';
+import './styles.css';
+
+registerSW({ immediate: true });
+
+const store = {
+  get: () => { try { return localStorage.getItem(PENDING_INVITE); } catch { return null; } },
+  set: (v: string) => { try { localStorage.setItem(PENDING_INVITE, v); } catch { /* */ } },
+};
+
+/** Sin sesión, un enlace de invitación se guarda y se retoma tras registrarse. */
+function RememberInvite() {
+  const { token } = useParams();
+  useEffect(() => { if (token) store.set(token); }, [token]);
+  return <Navigate to="/entrar" replace />;
+}
+
+function AfterLogin() {
+  const nav = useNavigate();
+  useEffect(() => { const t = store.get(); nav(t ? `/i/${t}` : '/', { replace: true }); }, [nav]);
+  return <Spinner />;
+}
+
+function Setup() {
+  return (
+    <div className="auth"><Logo /><h2>Falta configurar</h2>
+      <p className="muted">Copia <code>apps/web/.env.example</code> a <code>apps/web/.env.local</code> y rellena la URL y la clave anónima de tu proyecto de Supabase. Los pasos están en el README.</p></div>
+  );
+}
+
+function AppRoutes() {
+  const { session, me, loading } = useAuth();
+  if (!configured) return <Setup />;
+  if (loading) return <Spinner />;
+  if (!session) return (
+    <Routes>
+      <Route path="/" element={<Welcome />} />
+      <Route path="/entrar" element={<Login />} />
+      <Route path="/i/:token" element={<RememberInvite />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+  if (!me) return <Spinner />;
+  if (!me.name.trim()) return <Name />;
+  return (
+    <Routes>
+      <Route path="/" element={<List />} />
+      <Route path="/entrar" element={<AfterLogin />} />
+      <Route path="/perfil" element={<Name />} />
+      <Route path="/q/nueva" element={<NewQuedApp />} />
+      <Route path="/q/:id" element={<Detail />} />
+      <Route path="/q/:id/chat" element={<Chat />} />
+      <Route path="/q/:id/invitar" element={<Guests />} />
+      <Route path="/i/:token" element={<Join />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+      <ToastProvider>
+        <AuthProvider>
+          <div id="app"><AppRoutes /></div>
+        </AuthProvider>
+      </ToastProvider>
+    </BrowserRouter>
+  </StrictMode>,
+);
