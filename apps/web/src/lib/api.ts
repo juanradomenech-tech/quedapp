@@ -114,7 +114,7 @@ export async function inviteLink(quedappId: string): Promise<string> {
     const created = check(await supabase.from('invite_links').insert({ quedapp_id: quedappId }).select('token').single());
     token = (created as { token: string }).token;
   }
-  return `${location.origin}${import.meta.env.BASE_URL}i/${token}`;
+  return `${location.origin}${import.meta.env.BASE_URL}#/i/${token}`;
 }
 
 export async function joinByToken(token: string): Promise<string> {

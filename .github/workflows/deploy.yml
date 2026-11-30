@@ -1,4 +1,8 @@
-name: Publicar web en GitHub Pages
+name: Publicar QuedApp
+
+# La app se publica en https://quedapp.juanradomenech.com/<RUTA_SECRETA>/
+# La ruta está en el secreto del repositorio QUEDAPP_PATH (no aparece en el código).
+# La portada del subdominio queda vacía y sin indexar hasta el lanzamiento.
 
 on:
   push:
@@ -25,18 +29,33 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Comprobar la ruta secreta
+        env:
+          QUEDAPP_PATH: ${{ secrets.QUEDAPP_PATH }}
+        run: |
+          if [ -z "$QUEDAPP_PATH" ]; then echo "Falta el secreto QUEDAPP_PATH"; exit 1; fi
       - run: npm run build
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
-          # Clave publicable de Supabase: es pública por diseño (la seguridad la da RLS)
+          BASE_PATH: /${{ secrets.QUEDAPP_PATH }}/
+          # Clave publicable de Supabase: pública por diseño (la seguridad la da RLS)
           VITE_SUPABASE_URL: https://ujrlselndougpxgoatyp.supabase.co
           VITE_SUPABASE_ANON_KEY: sb_publishable_DrUA9rMZw1H6-OmOcwe1xw_R1wkshtt
-          # Clave de navegador de Google Maps: pública por diseño, restringida a esta web y a 3 APIs
+          # Clave de navegador de Google Maps: pública por diseño, restringida por dominio y a 3 APIs
           VITE_GOOGLE_MAPS_API_KEY: AIzaSyDUYtgpjw4Ayy8_65D5571OWIvxLfySU38
           VITE_DEFAULT_COUNTRY_CODE: '34'
+      - name: Montar el sitio (portada vacía + app en la ruta secreta)
+        env:
+          QUEDAPP_PATH: ${{ secrets.QUEDAPP_PATH }}
+        run: |
+          mkdir -p site/"$QUEDAPP_PATH"
+          cp -r apps/web/dist/. site/"$QUEDAPP_PATH"/
+          rm -f site/"$QUEDAPP_PATH"/_redirects
+          printf '%s\n' '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Próximamente</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 Helvetica,Arial,sans-serif;color:#000;background:#fff}p{letter-spacing:.2em;text-transform:uppercase;font-weight:700}p::before{content:"";display:inline-block;width:26px;height:2px;background:#FF671F;margin-right:12px;vertical-align:middle}</style></head><body><p>Próximamente</p></body></html>' > site/index.html
+          cp site/index.html site/404.html
+          printf 'User-agent: *\nDisallow: /\n' > site/robots.txt
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: apps/web/dist
+          path: site
 
   deploy:
     needs: build

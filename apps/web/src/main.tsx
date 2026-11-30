@@ -1,6 +1,6 @@
 import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { registerSW } from 'virtual:pwa-register';
 import { Logo, Spinner, ToastProvider } from './components/ui';
 import { AuthProvider, useAuth } from './lib/auth';
@@ -71,12 +71,12 @@ function AppRoutes() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+    <HashRouter>
       <ToastProvider>
         <AuthProvider>
           <div id="app"><AppRoutes /></div>
         </AuthProvider>
       </ToastProvider>
-    </BrowserRouter>
+    </HashRouter>
   </StrictMode>,
 );

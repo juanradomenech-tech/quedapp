@@ -47,7 +47,7 @@ npm run dev                                    # http://localhost:5173
 ```
 
 ### 5. Publicar
-**GitHub Pages (configurado):** cada `git push` a `main` ejecuta `.github/workflows/deploy.yml`, pasa las pruebas, compila y publica en `https://<usuario>.github.io/<repositorio>/`. Requisito único: *Settings → Pages → Source: GitHub Actions*.
+**GitHub Pages (configurado):** cada `git push` a `main` ejecuta `.github/workflows/deploy.yml`, pasa las pruebas, compila y publica en `https://quedapp.juanradomenech.com/<ruta secreta>/`. La ruta está en el secreto `QUEDAPP_PATH` del repositorio (no aparece en el código) y la portada del subdominio muestra «Próximamente» sin indexar. Para el lanzamiento basta con publicar en la raíz.
 
 Alternativa — En Vercel o Netlify: importa el repositorio, con *Root directory* `apps/web`, comando de build `npm run build`, carpeta de salida `dist`, y añade las variables `VITE_*`.
 Ya están incluidos `vercel.json` y `public/_redirects` para que las rutas funcionen.
