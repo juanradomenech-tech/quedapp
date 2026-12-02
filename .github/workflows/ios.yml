@@ -27,6 +27,15 @@ jobs:
           sudo xcode-select -s "$XC"
           xcodebuild -version
 
+      - name: Certificados intermedios de Apple (WWDR)
+        run: |
+          for c in AppleWWDRCAG3 AppleWWDRCAG4 AppleWWDRCAG5 AppleWWDRCAG6 AppleRootCA-G3; do
+            curl -fsSL -o "$RUNNER_TEMP/$c.cer" "https://www.apple.com/certificateauthority/$c.cer" || continue
+            sudo security add-certificates -k /Library/Keychains/System.keychain "$RUNNER_TEMP/$c.cer" || true
+            security add-certificates -k ~/Library/Keychains/login.keychain-db "$RUNNER_TEMP/$c.cer" || true
+          done
+          security find-certificate -a -c "Apple Worldwide Developer Relations" | grep -c labl || true
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -97,6 +106,7 @@ jobs:
           echo "=== Entitlements ==="; codesign -d --entitlements - Payload/App.app 2>&1 | head -30 || true
           echo "=== Verificación ==="; codesign --verify --deep --strict --verbose=4 Payload/App.app 2>&1 | tail -20 || true
           for f in Payload/App.app/Frameworks/*; do echo "-- $f"; codesign -dvv "$f" 2>&1 | grep -E "Authority=Apple|Authority=iPhone" | head -2; done
+          if codesign --verify --deep --strict Payload/App.app; then echo "FIRMA OK"; else echo "FIRMA NO VÁLIDA"; exit 1; fi
           echo "=== Subida ==="
           xcrun altool --upload-app --type ios --file "$IPA" --apiKey ${{ vars.ASC_KEY_ID }} --apiIssuer ${{ vars.ASC_ISSUER_ID }}
           echo "Compilación ${{ github.run_number }} subida a App Store Connect"
