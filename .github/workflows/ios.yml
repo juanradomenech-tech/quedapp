@@ -56,7 +56,7 @@ jobs:
           mkdir -p ~/.appstoreconnect/private_keys
           printf '%s' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
 
-      - name: Archivar (sin firmar; la firma de distribución se hace al exportar)
+      - name: Archivar (firma automática con la clave de la API)
         working-directory: ${{ env.APP_DIR }}
         run: |
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
@@ -67,7 +67,6 @@ jobs:
             -authenticationKeyIssuerID ${{ vars.ASC_ISSUER_ID }} \
             DEVELOPMENT_TEAM=${{ vars.APPLE_TEAM_ID }} \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             archive | tail -n 60
           test -d $RUNNER_TEMP/QuedApp.xcarchive
 
@@ -79,7 +78,7 @@ jobs:
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>export</string>
             <key>teamID</key><string>${{ vars.APPLE_TEAM_ID }}</string>
             <key>signingStyle</key><string>automatic</string>
             <key>uploadSymbols</key><true/>
@@ -92,6 +91,14 @@ jobs:
             -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${{ vars.ASC_KEY_ID }}.p8 \
             -authenticationKeyID ${{ vars.ASC_KEY_ID }} \
             -authenticationKeyIssuerID ${{ vars.ASC_ISSUER_ID }}
+          IPA=$(ls $RUNNER_TEMP/export/*.ipa)
+          mkdir -p $RUNNER_TEMP/chk && cd $RUNNER_TEMP/chk && unzip -q "$IPA"
+          echo "=== Firma de la app ==="; codesign -dvvv Payload/App.app 2>&1 | grep -E "Authority|TeamIdentifier|Identifier=|Format" || true
+          echo "=== Entitlements ==="; codesign -d --entitlements - Payload/App.app 2>&1 | head -30 || true
+          echo "=== Verificación ==="; codesign --verify --deep --strict --verbose=4 Payload/App.app 2>&1 | tail -20 || true
+          for f in Payload/App.app/Frameworks/*; do echo "-- $f"; codesign -dvv "$f" 2>&1 | grep -E "Authority=Apple|Authority=iPhone" | head -2; done
+          echo "=== Subida ==="
+          xcrun altool --upload-app --type ios --file "$IPA" --apiKey ${{ vars.ASC_KEY_ID }} --apiIssuer ${{ vars.ASC_ISSUER_ID }}
           echo "Compilación ${{ github.run_number }} subida a App Store Connect"
 
       - name: Borrar la clave
