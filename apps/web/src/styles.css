@@ -281,3 +281,14 @@ h3.sec{font-weight:600;font-size:19px}
 .sugg{border-radius:16px;border:2px solid var(--line)}
 .sugg button:hover{background:var(--naranja-50)}
 @media (prefers-reduced-motion:reduce){.qc,.btn,.logo .mark{transition:none}.qc:hover{transform:none}}
+/* ═══════════ iPhone: zonas seguras (muesca y barra de inicio) ═══════════ */
+.top{padding-top:calc(6px + env(safe-area-inset-top))}
+.hero{padding-top:calc(28px + env(safe-area-inset-top))}
+.fab{bottom:calc(22px + env(safe-area-inset-bottom))}
+#toast{top:calc(14px + env(safe-area-inset-top))}
+#app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+/* En la app nativa: sin selección de texto accidental ni resaltado al tocar */
+html.native body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.native input,html.native textarea,html.native .bub{-webkit-user-select:text;user-select:text}
+html.native .qc:hover{transform:none}
+@media (hover:none){.qc:hover{transform:none}.btn:hover:not(:disabled){background:var(--naranja)}.btn.ghost:hover:not(:disabled){background:#fff;border-color:var(--line)}}

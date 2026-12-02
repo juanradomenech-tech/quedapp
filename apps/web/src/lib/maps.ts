@@ -1,3 +1,4 @@
+import { isNative, nativePosition } from './native';
 import { Loader } from '@googlemaps/js-api-loader';
 
 const key = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
@@ -18,7 +19,8 @@ export async function reverseGeocode(lat: number, lng: number): Promise<{ name: 
   return { name: r?.formatted_address ?? `Mi ubicación (${lat.toFixed(4)}, ${lng.toFixed(4)})`, placeId: r?.place_id ?? null };
 }
 
-export function currentPosition(): Promise<GeolocationPosition> {
+export async function currentPosition(): Promise<{ coords: { latitude: number; longitude: number } }> {
+  if (isNative) { const p = await nativePosition(); return { coords: { latitude: p.lat, longitude: p.lng } }; }
   return new Promise((res, rej) => {
     if (!navigator.geolocation) return rej(new Error('Tu navegador no permite geolocalización'));
     navigator.geolocation.getCurrentPosition(res, () => rej(new Error('No se pudo obtener tu ubicación')), { timeout: 8000, enableHighAccuracy: true });

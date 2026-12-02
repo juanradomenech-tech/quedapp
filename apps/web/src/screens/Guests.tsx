@@ -5,6 +5,7 @@ import { Avatar, Icon, Sheet, Spinner, TopBar, useAction, useToast } from '../co
 import * as api from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useQuedapp } from '../lib/useQuedapp';
+import { canPickContact, pickContact, shareText } from '../lib/native';
 
 const CC = (import.meta.env.VITE_DEFAULT_COUNTRY_CODE as string) || '34';
 const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -41,6 +42,10 @@ export function Guests() {
     setSearch('');
   };
   const fromAgenda = async () => {
+    if (canPickContact) {
+      try { const c = await pickContact(); if (c) addPhone(c.phones[0], c.name || undefined); } catch { toast('No se pudo abrir la agenda'); }
+      return;
+    }
     try {
       const sel = await picker!.select(['name', 'tel'], { multiple: true });
       sel.forEach((c) => c.tel?.[0] && addPhone(c.tel[0], c.name?.[0]));
@@ -50,8 +55,7 @@ export function Guests() {
   const copy = async () => {
     const l = link || (await getLink());
     if (!l) return;
-    const text = `Te invito a «${q.title}» en QuedApp: ${l}`;
-    if (navigator.share) { navigator.share({ title: q.title, text, url: l }).catch(() => {}); return; }
+    if (await shareText(q.title, `Te invito a «${q.title}» en QuedApp:`, l)) return;
     try { await navigator.clipboard.writeText(l); toast('Enlace copiado'); } catch { toast(l); }
   };
   const submit = async () => {
@@ -74,7 +78,7 @@ export function Guests() {
             onKeyDown={(e) => { if (e.key === 'Enter' && typed) { e.preventDefault(); addPhone(search); } }} />
         </label>
         {typed && <button className="btn ghost" style={{ marginBottom: 14 }} onClick={() => addPhone(search)}><Icon n="phone" />Invitar al +{typed}</button>}
-        {picker && <button className="btn ghost" style={{ marginBottom: 14 }} onClick={fromAgenda}><Icon n="book" />Elegir de mi agenda</button>}
+        {(picker || canPickContact) && <button className="btn ghost" style={{ marginBottom: 14 }} onClick={fromAgenda}><Icon n="book" />Elegir de mi agenda</button>}
         {phones.length > 0 && <div className="card" style={{ padding: '4px 12px' }}>
           {phones.map((p) => (
             <button key={p.phone} className="ct on" onClick={() => setPhones((ps) => ps.filter((x) => x.phone !== p.phone))} aria-pressed="true">

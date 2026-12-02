@@ -2,6 +2,7 @@ import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { registerSW } from 'virtual:pwa-register';
+import { Capacitor } from '@capacitor/core';
 import { Logo, Spinner, ToastProvider } from './components/ui';
 import { AuthProvider, useAuth } from './lib/auth';
 import { configured } from './lib/supabase';
@@ -12,9 +13,13 @@ import { Guests } from './screens/Guests';
 import { Join, PENDING_INVITE } from './screens/Join';
 import { List } from './screens/List';
 import { Account } from './screens/Account';
+import { initNative, isNative, registerPush } from './lib/native';
+import { savePushToken } from './lib/api';
 import './styles.css';
 
-registerSW({ immediate: true });
+// En la app nativa no hay service worker: los archivos ya van dentro de la app
+if (!Capacitor.isNativePlatform()) registerSW({ immediate: true });
+else document.documentElement.classList.add('native');
 
 const store = {
   get: () => { try { return localStorage.getItem(PENDING_INVITE); } catch { return null; } },
@@ -39,6 +44,16 @@ function Setup() {
     <div className="auth"><Logo /><h2>Falta configurar</h2>
       <p className="muted">Copia <code>apps/web/.env.example</code> a <code>apps/web/.env.local</code> y rellena la URL y la clave anónima de tu proyecto de Supabase. Los pasos están en el README.</p></div>
   );
+}
+
+/** En el iPhone: barra de estado, avisos y abrir la pantalla de un aviso al tocarlo. */
+function NativeBridge() {
+  const nav = useNavigate();
+  const { me } = useAuth();
+  useEffect(() => { initNative((p) => nav(p)); }, [nav]);
+  // Tras iniciar sesión (y tener nombre) pide permiso de avisos y guarda el token
+  useEffect(() => { if (me?.id && me.name.trim()) registerPush(savePushToken).catch(() => {}); }, [me?.id, me?.name]);
+  return null;
 }
 
 function AppRoutes() {
@@ -76,7 +91,7 @@ createRoot(document.getElementById('root')!).render(
     <HashRouter>
       <ToastProvider>
         <AuthProvider>
-          <div id="app"><AppRoutes /></div>
+          <div id="app">{isNative && <NativeBridge />}<AppRoutes /></div>
         </AuthProvider>
       </ToastProvider>
     </HashRouter>

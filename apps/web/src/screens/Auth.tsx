@@ -101,7 +101,7 @@ export function Name() {
     if (ok) nav('/', { replace: true });
   };
   return (
-    <form className="auth" onSubmit={submit} style={{ paddingTop: 40 }}>
+    <form className="auth" onSubmit={submit} style={{ paddingTop: 'calc(40px + env(safe-area-inset-top))' }}>
       <Logo /><h2>¿Cómo te llamas? 👋</h2>
       <p className="muted">Así te verán tus amig@s en las QuedApp's.</p>
       <input className="field" autoComplete="given-name" placeholder="Tu nombre" maxLength={40} autoFocus

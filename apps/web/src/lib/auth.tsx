@@ -1,6 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { myProfile } from './api';
+import { forgetPushToken, myProfile } from './api';
 import { supabase } from './supabase';
 
 type Me = { id: string; name: string; phone: string | null } | null;
@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, [reloadMe]);
 
-  const signOut = useCallback(async () => { await supabase.auth.signOut(); setMe(null); }, []);
+  const signOut = useCallback(async () => { await forgetPushToken().catch(() => {}); await supabase.auth.signOut(); setMe(null); }, []);
   return <AuthCtx.Provider value={{ session, me, loading, reloadMe, signOut }}>{children}</AuthCtx.Provider>;
 }
 

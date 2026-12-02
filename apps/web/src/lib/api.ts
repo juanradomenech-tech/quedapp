@@ -1,5 +1,6 @@
 import type { InvitationStatus, Message, Profile, QuedApp } from '@quedapp/core';
 import { normTime } from '@quedapp/core';
+import { webUrl } from './native';
 import { supabase } from './supabase';
 
 /* Capa de datos: traduce filas de Supabase al modelo de @quedapp/core. */
@@ -114,7 +115,7 @@ export async function inviteLink(quedappId: string): Promise<string> {
     const created = check(await supabase.from('invite_links').insert({ quedapp_id: quedappId }).select('token').single());
     token = (created as { token: string }).token;
   }
-  return `${location.origin}${import.meta.env.BASE_URL}#/i/${token}`;
+  return `${webUrl()}#/i/${token}`;
 }
 
 export async function joinByToken(token: string): Promise<string> {
@@ -214,4 +215,17 @@ export async function myBlocks(): Promise<Profile[]> {
 export async function deleteMyAccount() {
   check(await supabase.rpc('delete_my_account'));
   await supabase.auth.signOut({ scope: 'local' });
+}
+
+/* ── Avisos push ── */
+const PUSH_KEY = 'qa-push-token';
+export async function savePushToken(token: string) {
+  check(await supabase.rpc('save_push_token', { tok: token }));
+  try { localStorage.setItem(PUSH_KEY, token); } catch { /* */ }
+}
+/** Al cerrar sesión, este iPhone deja de recibir avisos de esa cuenta. */
+export async function forgetPushToken() {
+  let token: string | null = null;
+  try { token = localStorage.getItem(PUSH_KEY); } catch { /* */ }
+  if (token) await supabase.from('push_tokens').delete().eq('token', token);
 }
