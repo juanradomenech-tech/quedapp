@@ -1,17 +1,16 @@
 import { canReadChat, counts, finalMatch, groupForList, isClosed, isLate, isPast, matches, today, type QuedApp } from '@quedapp/core';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Avatar, Icon, Logo, Sheet, Spinner, useToast } from '../components/ui';
+import { Avatar, Icon, Logo, Spinner } from '../components/ui';
 import { listQuedapps, subscribeMine } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { colorFor, fmt, fmtLong } from '../lib/format';
 
 export function List() {
-  const { me, signOut } = useAuth();
+  const { me } = useAuth();
+  const nav = useNavigate();
   const [qs, setQs] = useState<QuedApp[] | null>(null);
   const [err, setErr] = useState('');
-  const [menu, setMenu] = useState(false);
-  const toast = useToast();
   const load = useCallback(() => listQuedapps().then(setQs, (e) => setErr(e.message)), []);
 
   useEffect(() => {
@@ -33,7 +32,7 @@ export function List() {
       <div className="top">
         <span style={{ paddingLeft: 4 }}><Logo size={22} /></span>
         <span className="sp" />
-        {me && <button onClick={() => setMenu(true)} aria-label="Tu perfil"><Avatar id={me.id} name={me.name} /></button>}
+        {me && <button onClick={() => nav('/cuenta')} aria-label="Mi cuenta"><Avatar id={me.id} name={me.name} /></button>}
       </div>
       <div className="wrap">
         {err && <div className="err">{err}</div>}
@@ -49,15 +48,6 @@ export function List() {
         )}
       </div>
       <Link className="btn fab" to="/q/nueva" style={{ textDecoration: 'none' }}><Icon n="plus" /> Nueva QuedApp</Link>
-      <Sheet open={menu} onClose={() => setMenu(false)}>
-        {me && <div className="row"><Avatar id={me.id} name={me.name} /><span><strong>{me.name}</strong>
-          <span className="small muted" style={{ display: 'block' }}>+{me.phone}</span></span></div>}
-        <div className="btns" style={{ marginTop: 18 }}>
-          <Link className="btn ghost" to="/perfil" style={{ textDecoration: 'none' }}>Cambiar mi nombre</Link>
-          <button className="btn ghost" style={{ color: 'var(--no)', background: 'var(--nos)' }} onClick={async () => { await signOut(); toast('Sesión cerrada'); }}>Cerrar sesión</button>
-          <button className="btn ghost" style={{ background: 'transparent' }} onClick={() => setMenu(false)}>Cerrar</button>
-        </div>
-      </Sheet>
     </>
   );
 }

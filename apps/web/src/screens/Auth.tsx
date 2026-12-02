@@ -5,6 +5,7 @@ import { HERO_SVG } from '../components/hero';
 import { Logo, TopBar, useAction } from '../components/ui';
 import { setMyName } from '../lib/api';
 import { sendCode, useAuth, verifyCode } from '../lib/auth';
+import { LEGAL } from '../lib/legal';
 
 const DEFAULT_CC = (import.meta.env.VITE_DEFAULT_COUNTRY_CODE as string) || '34';
 const PREFIXES = [['34', 'España'], ['351', 'Portugal'], ['33', 'Francia'], ['44', 'R. Unido'], ['49', 'Alemania'], ['39', 'Italia'], ['1', 'EE. UU.'], ['52', 'México'], ['54', 'Argentina'], ['57', 'Colombia']];
@@ -66,7 +67,9 @@ export function Login() {
               value={phone} onChange={(e) => setPhone(e.target.value)} aria-label="Número de móvil" autoFocus />
           </div>
           <button className="btn" disabled={!e164 || busy}>{busy ? 'Enviando…' : 'Código registro'}</button>
-          <p className="small muted">Al continuar aceptas la política de privacidad. Usamos tu número solo para identificarte y para que tus amig@s te encuentren.</p>
+          <p className="small muted">Al continuar aceptas las <a className="link" href={LEGAL.terms} target="_blank" rel="noopener">condiciones de uso</a> y
+            la <a className="link" href={LEGAL.privacy} target="_blank" rel="noopener">política de privacidad</a>. En QuedApp no se toleran contenidos ofensivos ni el acoso.
+            Usamos tu número solo para identificarte y para que tus amig@s te encuentren.</p>
         </form>
       ) : (
         <form className="auth" onSubmit={verify}>

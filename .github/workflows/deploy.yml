@@ -52,6 +52,7 @@ jobs:
           rm -f site/"$QUEDAPP_PATH"/_redirects
           printf '%s\n' '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Próximamente</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 Helvetica,Arial,sans-serif;color:#000;background:#fff}p{letter-spacing:.2em;text-transform:uppercase;font-weight:700}p::before{content:"";display:inline-block;width:26px;height:2px;background:#FF671F;margin-right:12px;vertical-align:middle}</style></head><body><p>Próximamente</p></body></html>' > site/index.html
           cp site/index.html site/404.html
+          cp legal/privacidad.html legal/condiciones.html legal/ayuda.html legal/legal.css site/
           printf 'User-agent: *\nDisallow: /\n' > site/robots.txt
       - uses: actions/upload-pages-artifact@v3
         with:

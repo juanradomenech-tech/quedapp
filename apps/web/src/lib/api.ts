@@ -191,3 +191,27 @@ export function subscribeMine(uid: string, onChange: () => void) {
     .subscribe();
   return () => { supabase.removeChannel(ch); };
 }
+
+/* ── Moderación y cuenta (requisitos de App Store) ── */
+export async function reportMessage(messageId: number | string, reason?: string) {
+  check(await supabase.rpc('report_message', { m: Number(messageId), why: reason ?? null }));
+}
+export async function reportUser(uid: string, reason?: string) {
+  check(await supabase.rpc('report_user', { u: uid, why: reason ?? null }));
+}
+export async function blockUser(uid: string) {
+  const res = await supabase.from('blocks').insert({ blocked_id: uid });
+  if (res.error && !/duplicate key/i.test(res.error.message)) throw new Error(humanize(res.error.message));
+}
+export async function unblockUser(uid: string) {
+  check(await supabase.from('blocks').delete().eq('blocked_id', uid));
+}
+export async function myBlocks(): Promise<Profile[]> {
+  const data = check(await supabase.rpc('my_blocks'));
+  return (data as { id: string; name: string; avatar_color: string | null }[]).map((p) => ({ id: p.id, name: p.name, avatarColor: p.avatar_color }));
+}
+/** Borra la cuenta y todos sus datos; después cierra la sesión en este dispositivo. */
+export async function deleteMyAccount() {
+  check(await supabase.rpc('delete_my_account'));
+  await supabase.auth.signOut({ scope: 'local' });
+}

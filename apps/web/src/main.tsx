@@ -11,6 +11,7 @@ import { Detail, NewQuedApp } from './screens/Detail';
 import { Guests } from './screens/Guests';
 import { Join, PENDING_INVITE } from './screens/Join';
 import { List } from './screens/List';
+import { Account } from './screens/Account';
 import './styles.css';
 
 registerSW({ immediate: true });
@@ -59,6 +60,7 @@ function AppRoutes() {
       <Route path="/" element={<List />} />
       <Route path="/entrar" element={<AfterLogin />} />
       <Route path="/perfil" element={<Name />} />
+      <Route path="/cuenta" element={<Account />} />
       <Route path="/q/nueva" element={<NewQuedApp />} />
       <Route path="/q/:id" element={<Detail />} />
       <Route path="/q/:id/chat" element={<Chat />} />
