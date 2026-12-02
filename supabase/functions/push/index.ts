@@ -7,7 +7,9 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { importPKCS8, SignJWT } from 'npm:jose@5';
 
-const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+// Clave con permisos de servidor: la nueva (sb_secret_…) si existe; si no, la clásica service_role
+const SERVER_KEY = Deno.env.get('SUPABASE_SECRET_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const db = createClient(Deno.env.get('SUPABASE_URL')!, SERVER_KEY, { auth: { persistSession: false } });
 const KEY_ID = Deno.env.get('APNS_KEY_ID') ?? '';
 const TEAM_ID = Deno.env.get('APNS_TEAM_ID') ?? '';
 const TOPIC = Deno.env.get('APNS_BUNDLE_ID') ?? 'com.juanradomenech.quedapp';
