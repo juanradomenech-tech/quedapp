@@ -56,7 +56,7 @@ jobs:
           mkdir -p ~/.appstoreconnect/private_keys
           printf '%s' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
 
-      - name: Archivar (firma automática con la clave de la API)
+      - name: Archivar (sin firmar; la firma de distribución se hace al exportar)
         working-directory: ${{ env.APP_DIR }}
         run: |
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
@@ -67,6 +67,7 @@ jobs:
             -authenticationKeyIssuerID ${{ vars.ASC_ISSUER_ID }} \
             DEVELOPMENT_TEAM=${{ vars.APPLE_TEAM_ID }} \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             archive | tail -n 60
           test -d $RUNNER_TEMP/QuedApp.xcarchive
 
