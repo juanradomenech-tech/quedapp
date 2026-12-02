@@ -10,4 +10,7 @@ trap '"$PGBIN/pg_ctl" -D "$TMP/data" stop >/dev/null; rm -rf "$TMP"' EXIT
 P="psql -h $TMP -p 54329 -U postgres -d postgres -v ON_ERROR_STOP=1 -q"
 $P -f "$DIR/tests/local_auth_stub.sql"
 $P -f "$DIR/migrations/20261130000001_schema.sql"
+$P -f "$DIR/migrations/20261130000003_reservas.sql"
+$P -f "$DIR/migrations/20261202000004_moderacion_y_baja.sql"
 $P -f "$DIR/tests/rls_test.sql"
+$P -f "$DIR/tests/moderacion_test.sql"
