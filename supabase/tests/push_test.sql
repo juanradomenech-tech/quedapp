@@ -33,3 +33,12 @@ reset role;
 select pg_temp.ok(not exists (select 1 from push_tokens), 'avisos: al borrar la cuenta se borra el token');
 \o
 \echo TODAS LAS PRUEBAS DE AVISOS OK
+-- El rol de servidor (función de avisos) puede leer lo que necesita y registrar envíos
+set role service_role;
+\o /dev/null
+select count(*) from messages; select count(*) from invitations; select count(*) from blocks; select count(*) from profiles;
+insert into push_sent (key) values ('prueba');
+delete from push_sent where key = 'prueba';
+reset role;
+\o
+\echo PERMISOS DEL SERVIDOR OK
