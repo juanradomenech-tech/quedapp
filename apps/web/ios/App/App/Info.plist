@@ -55,6 +55,8 @@
 	<array>
 		<string>arm64</string>
 	</array>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>QuedApp solo usa tu ubicación mientras la usas, cuando pulsas «Usar mi ubicación» para buscar un sitio cerca de ti.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>QuedApp usa tu ubicación solo cuando pulsas «Usar mi ubicación», para poner el sitio donde estás como lugar de la quedada.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
