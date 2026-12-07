@@ -161,21 +161,23 @@ a.link{text-decoration:none}
 
 
 /* ═══════════ Tema QuedApp: naranja, pero desenfadado ═══════════ */
-@font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(/fonts/fredoka-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(/fonts/fredoka-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(/fonts/fredoka-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:400;font-display:swap;src:url(/fonts/nunito-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(/fonts/nunito-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(/fonts/nunito-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(/fonts/barlow-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(/fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(/fonts/figtree-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:500;font-display:swap;src:url(/fonts/figtree-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:600;font-display:swap;src:url(/fonts/figtree-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(/fonts/figtree-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:800;font-display:swap;src:url(/fonts/figtree-latin-800-normal.woff2) format("woff2")}
 :root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;
 --naranja:#FF671F;--naranja-h:#E8540C;--naranja-50:#FFF1E6;--naranja-100:#FFDCC4;
 --sol:#FFC93C;--sol-50:#FFF6D9;--menta:#20B57A;--rosa:#FF5C8A;--lila:#8B7CF6;--cielo:#3BA7F5;
 --bg:#FFF8F1;--card:#fff;--ink:#2B2118;--mute:#8A7B6E;--line:#F1E4D8;--outer:#FFEBDC;
 --brand:#FF671F;--brand-ink:#E8540C;--soft:#FFF1E6;
 --ok:#20B57A;--oks:#E3F7EE;--no:#F0476B;--nos:#FFE8EE;--me:#FF671F;--them:#fff;
---disp:Fredoka,"Nunito",system-ui,sans-serif;--txt:Nunito,system-ui,-apple-system,sans-serif;
+--disp:"Barlow Condensed","Figtree",system-ui,sans-serif;--txt:Figtree,system-ui,-apple-system,sans-serif;
 --shadow:0 2px 0 rgba(43,33,24,.06),0 8px 22px -12px rgba(232,84,12,.35)}
-body{font-family:var(--txt);font-weight:600;background:var(--outer)}
+body{font-family:var(--txt);font-weight:500;background:var(--outer)}
 #app{max-width:460px;background:var(--bg);box-shadow:0 20px 60px -30px rgba(232,84,12,.45)}
 @media (min-width:600px){body{padding:24px 0}#app{border-radius:32px;overflow:hidden;min-height:calc(100dvh - 48px)}}
 :focus-visible{outline-color:var(--naranja)}
